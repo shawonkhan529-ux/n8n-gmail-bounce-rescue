@@ -1,0 +1,2570 @@
+{
+  "name": "Rescue bounced Gmail messages: find the right address, approve and resend",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Rescue bounced Gmail messages: find the right address, approve, resend\n\nA quote or invoice that bounces is easy to miss. This workflow does more than log the bounce. It finds out why the mail failed, looks for the right address, asks you, and sends the original message again with its files. Nothing goes to anyone else until you choose.\n\n### How it works\n1. A bounce arrives in Gmail. Each failed address gets its own row in a tracker and its own run.\n2. The server's answer becomes plain words: wrong address, full mailbox, refused mail or too large.\n3. For a wrong address it searches people who wrote to you, your earlier fixes and typing mistakes. Truzelo checks which of them can receive mail.\n4. You get a mail with the findings and a form. Pick an address, type one, or leave it.\n5. The original is resent once. If that bounces too, it stops and tells you.\n6. Full mailboxes are checked again later. Every morning you get one list of what still needs you.\n\n### Setup\n1. Run **Try it with sample bounces**. It needs no accounts.\n2. Connect Gmail to all Gmail nodes.\n3. Add your Truzelo API key as a Bearer Auth credential in the three check nodes.\n4. Publish the workflow. The tracker table creates itself.\n\n### Customization\nChange the limits in **Settings**. Leave `ask_me_at` empty to be asked in the mailbox that got the bounce.\n\nMade for one-to-one mail, not bulk campaigns. Tested on n8n 2.50.20 and n8n Cloud 3.7.6.",
+        "width": 640,
+        "height": 700,
+        "color": 1
+      },
+      "id": "c8383172-aeab-42a6-8c1f-4ae7cdbe1ae1",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -1380
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Start and settings\nAll four starts share one Settings node. The sample run stops before any mail or tracker.",
+        "width": 1270,
+        "height": 960,
+        "color": 7
+      },
+      "id": "078d2f42-9556-43b6-8c4c-cf9d5c4cc907",
+      "name": "n0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Catch each bounce once\nOne bounce mail can report several addresses. The tracker makes sure none is handled twice, and each one waits for your answer on its own.",
+        "width": 930,
+        "height": 380,
+        "color": 7
+      },
+      "id": "4d473306-fda4-49ca-8797-c63d787e9b48",
+      "name": "n1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1182,
+        -740
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Find out why it failed\nReads the server's answer. Only a wrong address goes on to the search. A refused mail needs a fix in your domain settings, so another address would not help.",
+        "width": 930,
+        "height": 560,
+        "color": 7
+      },
+      "id": "969bf563-049e-4713-840f-0ba055517602",
+      "name": "n2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1182,
+        -280
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Look for the right address\nUses people who really wrote to you, earlier fixes and typing mistakes. It never guesses name patterns. Truzelo then checks each one, and ruled-out addresses stay visible with the reason.",
+        "width": 2312,
+        "height": 720,
+        "color": 7
+      },
+      "id": "628d7352-8874-4b83-8378-f255914bd8a3",
+      "name": "n3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2194,
+        -440
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. You decide\nOnly an address from the list, or one you type, can be used. A typed address is checked first. No answer in time puts the case on your morning list.",
+        "width": 1436,
+        "height": 760,
+        "color": 7
+      },
+      "id": "eb3b6a9d-0c3b-4213-8504-4a78750eec7c",
+      "name": "n4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1182,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5. Resend once and record it\nSends the original text and files to the one address you chose, never to the others on the first mail. If Gmail refuses, the case stays open.",
+        "width": 1620,
+        "height": 740,
+        "color": 7
+      },
+      "id": "64348bbd-ae57-4ab1-8ffc-7409f1556563",
+      "name": "n5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2746,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Every morning: nothing gets lost\nChecks full mailboxes that are due again. Then mails you one list of open cases, only when something new is on it.",
+        "width": 1160,
+        "height": 560,
+        "color": 7
+      },
+      "id": "80c0ce57-1b8a-4122-870c-b66f70fc2124",
+      "name": "n6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1182,
+        -1380
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**Keep this mailbox private.** Anyone who opens the link in this mail can choose for you.",
+        "width": 220,
+        "height": 130,
+        "color": 3
+      },
+      "id": "061ac0bb-1fc2-4245-8196-ce61dedbbdf1",
+      "name": "red",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1422,
+        810
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyX",
+              "value": 10,
+              "unit": "minutes"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "q": "from:(mailer-daemon OR postmaster)",
+          "readStatus": "both"
+        },
+        "options": {}
+      },
+      "id": "ff8c659d-2155-4935-859b-d130a211fdfa",
+      "name": "When a bounce arrives",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "58a0ec21-4c4e-45b8-8597-105f0423f0de",
+      "name": "Try it with sample bounces",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "844be533-6851-43a1-88da-b98499d21ebf",
+      "name": "When one bounce is handed over",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "cdceee43-10b6-47a0-8e2f-e6243e6cc90e",
+      "name": "Every morning at 8",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "35fe59c8-4fc1-4262-8ecf-7d7444b6e2e3",
+              "name": "ask_me_at",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "659d112b-a2f7-40f8-8321-cf01f99b996d",
+              "name": "note_on_top",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "675a7bb7-c630-4103-8d97-1a34a0eb6116",
+              "name": "addresses_to_check",
+              "value": 3,
+              "type": "number"
+            },
+            {
+              "id": "eccd3718-caf1-4942-8058-2d5bc08fb395",
+              "name": "days_between_tries",
+              "value": 3,
+              "type": "number"
+            },
+            {
+              "id": "56f373d4-b757-48ee-85dd-aacb5065432b",
+              "name": "tries_for_a_full_mailbox",
+              "value": 3,
+              "type": "number"
+            },
+            {
+              "id": "ab4151b5-33d0-42c0-8e3b-dcd5afaef132",
+              "name": "days_to_answer",
+              "value": 7,
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "d375b4ec-f6da-48b2-829d-b86883209bb9",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        230,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3aa13e6e-19ed-4ae2-82da-62409e80aa16",
+              "leftValue": "={{ $('Try it with sample bounces').isExecuted }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "41cddcfb-88d7-4db0-833e-c3e49023467f",
+      "name": "Sample run?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        460,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Made-up bounces with made-up mailbox hits and checks, so the logic runs before you connect anything.\nconst owner = 'you@example.com';\nconst base = { sample: true, owner, tries: 0, original_id: 'sample', found: true };\nconst said = (smtp_code, server_said) => ({ smtp_code, server_said });\nconst ok = { status: 'safe', sendable: 'yes', reason: 'The mailbox exists and accepts mail.' };\nconst gone = { status: 'invalid', sendable: 'no', reason: 'The mailbox does not exist.' };\n\nreturn [\n  { ...base, bounce_id: 'sample-1', recipient: 'custmer@example.org', to_name: 'Sample Customer', subject: 'Your quote 118',\n    ...said('5.1.1', '550 5.1.1 The email account that you tried to reach does not exist.'),\n    sample_mail: [\n      { From: 'Sample Customer <customer@example.org>', internalDate: String(Date.parse('2026-11-24')) },\n      { From: 'Sample Office <office@example.org>', internalDate: String(Date.parse('2026-10-26')) }],\n    sample_checks: { 'custmer@example.org': gone, 'customer@example.org': ok, 'office@example.org': ok } },\n  { ...base, bounce_id: 'sample-2', recipient: 'accounts@shp.example.net', to_name: 'Sample Accounts', subject: 'Invoice 2041',\n    ...said('5.1.2', 'DNS Error: the domain name was not found.'),\n    sample_mail: [],\n    sample_checks: { 'accounts@shp.example.net': { ...gone, typo: 'accounts@shop.example.net' }, 'accounts@shop.example.net': ok } },\n  { ...base, bounce_id: 'sample-3', recipient: 'full-mailbox@example.com', to_name: 'Sample Buyer', subject: 'Order confirmation',\n    ...said('5.2.2', '552 5.2.2 The email account that you tried to reach is over quota.') },\n  { ...base, bounce_id: 'sample-4', recipient: 'refused@example.com', to_name: '', subject: 'Offer for spring',\n    ...said('5.7.26', '550 5.7.26 This mail is unauthenticated, which poses a security risk.') },\n  { ...base, bounce_id: 'sample-5', recipient: 'closed-mailbox@example.com', to_name: 'Sample Partner', subject: 'Contract draft',\n    ...said('5.1.1', '550 5.1.1 User unknown'),\n    sample_mail: [], sample_checks: { 'closed-mailbox@example.com': gone } },\n].map((json) => ({ json }));"
+      },
+      "id": "cad361cd-91d5-4136-82e9-9a9cce544de3",
+      "name": "Load sample bounces",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        690,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "Bounce rescue",
+        "columns": {
+          "column": [
+            {
+              "name": "bounce_id",
+              "type": "string"
+            },
+            {
+              "name": "recipient",
+              "type": "string"
+            },
+            {
+              "name": "subject",
+              "type": "string"
+            },
+            {
+              "name": "sent_on",
+              "type": "string"
+            },
+            {
+              "name": "owner",
+              "type": "string"
+            },
+            {
+              "name": "original_id",
+              "type": "string"
+            },
+            {
+              "name": "find_query",
+              "type": "string"
+            },
+            {
+              "name": "smtp_code",
+              "type": "string"
+            },
+            {
+              "name": "server_said",
+              "type": "string"
+            },
+            {
+              "name": "status",
+              "type": "string"
+            },
+            {
+              "name": "reason",
+              "type": "string"
+            },
+            {
+              "name": "next_step",
+              "type": "string"
+            },
+            {
+              "name": "resent_to",
+              "type": "string"
+            },
+            {
+              "name": "resent_id",
+              "type": "string"
+            },
+            {
+              "name": "tries",
+              "type": "number"
+            },
+            {
+              "name": "check_on",
+              "type": "date"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "id": "c2e014b8-a9e5-483b-8cc5-0e82a39ea56b",
+      "name": "Create the tracker if missing",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        690,
+        200
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "9954ec53-f074-4d44-890b-b5f25e4d1675",
+                    "leftValue": "={{ $('Every morning at 8').isExecuted }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Morning check"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "edcaf225-0908-40a9-876c-4dfcc5c4c6c4",
+                    "leftValue": "={{ $('When a bounce arrives').isExecuted }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "New bounce mail"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0da12071-a18c-4f4f-8ca2-49887cae1aeb",
+                    "leftValue": "={{ $('When one bounce is handed over').isExecuted }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "One bounce"
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "a3967190-7dba-421a-821a-f1895dc7eaa2",
+      "name": "What started this run?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        920,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One item per address that failed. A bounce mail can report several.\nconst rows = [];\nfor (const { json: mail } of $('When a bounce arrives').all()) {\n  const header = (name) => String((mail.headers || {})[name] || '').replace(/^[^:]+:\\s*/, '').replace(/\\s+/g, ' ').trim();\n  const text = String(mail.text || mail.html || '');\n\n  // The machine-readable part of a bounce: one block per recipient.\n  const blocks = text.split(/^(?=(?:Final|Original)-Recipient:)/im).filter((b) => /^Final-Recipient:/im.test(b));\n  const line = (block, name) => (block.match(new RegExp('^' + name + ':\\\\s*(.*(?:\\\\n[ \\\\t]+.*)*)', 'im')) || [])[1] || '';\n  let failed = blocks.map((b) => ({\n    recipient: line(b, 'Final-Recipient').replace(/^[^;]*;\\s*/, ''),\n    action: line(b, 'Action').toLowerCase(),\n    code: line(b, 'Status').trim().split(/\\s/)[0],\n    said: line(b, 'Diagnostic-Code').replace(/^[^;]*;\\s*/, ''),\n  }));\n\n  // Older mail servers send plain text only. Then use Gmail's header and the first SMTP answer in the text.\n  if (!failed.length) {\n    const answer = text.match(/\\b[45]\\d\\d[ -]+(?:#?([45]\\.\\d{1,3}\\.\\d{1,3}))?.*/) || [];\n    failed = header('x-failed-recipients').split(',').filter(Boolean)\n      .map((recipient) => ({ recipient, action: 'failed', code: answer[1] || '', said: answer[0] || '' }));\n  }\n\n  const original = (header('in-reply-to').match(/<[^>]+>/) || text.match(/^X-Original-Message-ID:\\s*(<[^>]+>)/im) || []);\n  const originalId = String(original[1] || original[0] || '').replace(/[<>]/g, '');\n  const owner = ((mail.to || {}).value || [])[0]?.address || header('delivered-to');\n\n  for (const f of failed) {\n    const recipient = f.recipient.replace(/[<>\\s]/g, '').toLowerCase();\n    if (!/^[^@]+@[^@]+$/.test(recipient)) continue;\n    if (/delayed|delivered|relayed|expanded/.test(f.action)) continue; // Gmail is still trying, or it arrived\n    rows.push({ json: {\n      bounce_id: mail.id,\n      recipient,\n      subject: '',\n      sent_on: mail.date || '',\n      owner: String(owner || '').toLowerCase(),\n      find_query: originalId ? `in:sent rfc822msgid:${originalId}` : `in:sent to:${recipient} newer_than:14d`,\n      smtp_code: f.code || '',\n      server_said: f.said.replace(/\\s+/g, ' ').trim().slice(0, 400),\n    } });\n  }\n}\nreturn rows;"
+      },
+      "id": "2e00b02d-a1ad-4d8a-8ccd-d1a71a7dfb8a",
+      "name": "Read each failed address",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1242,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "rowNotExists",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Bounce rescue",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "bounce_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.bounce_id }}"
+            },
+            {
+              "keyName": "recipient",
+              "condition": "eq",
+              "keyValue": "={{ $json.recipient }}"
+            }
+          ]
+        }
+      },
+      "id": "d31992ac-6fe8-4ed4-808f-bd216eaac8ab",
+      "name": "Only bounces not seen before",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1472,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Bounce rescue",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "bounce_id": "={{ $json.bounce_id }}",
+            "recipient": "={{ $json.recipient }}",
+            "subject": "={{ $json.subject }}",
+            "sent_on": "={{ $json.sent_on }}",
+            "owner": "={{ $json.owner }}",
+            "find_query": "={{ $json.find_query }}",
+            "smtp_code": "={{ $json.smtp_code }}",
+            "server_said": "={{ $json.server_said }}",
+            "status": "new",
+            "tries": 0
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "bounce_id",
+              "displayName": "bounce_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "recipient",
+              "displayName": "recipient",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "subject",
+              "displayName": "subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sent_on",
+              "displayName": "sent_on",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "find_query",
+              "displayName": "find_query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "smtp_code",
+              "displayName": "smtp_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "server_said",
+              "displayName": "server_said",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "tries",
+              "displayName": "tries",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "092094d6-e091-4f8b-8003-bd857ee15f15",
+      "name": "Add it to the tracker",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1702,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "={{ $workflow.id }}",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "51664258-2261-400e-87f3-7f5b687c835c",
+      "name": "Give each bounce its own run",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1932,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Bounce rescue",
+          "mode": "name"
+        },
+        "matchType": "anyCondition",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "recipient",
+              "condition": "eq",
+              "keyValue": "={{ $('When one bounce is handed over').first().json.recipient }}"
+            },
+            {
+              "keyName": "resent_to",
+              "condition": "eq",
+              "keyValue": "={{ $('When one bounce is handed over').first().json.recipient }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "27846ed5-59fd-4f74-8df2-d0dd746eae5f",
+      "name": "Look up past rescues",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1242,
+        0
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 1,
+        "filters": {
+          "q": "={{ $('When one bounce is handed over').first().json.find_query }}"
+        }
+      },
+      "id": "8b35c5eb-3ded-4c70-8163-be1f81a4f5dc",
+      "name": "Get the message that failed",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1472,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turns the mail server's answer into plain words and decides whether another address could help.\nconst settings = $('Settings').first().json;\n\nfunction diagnose(c) {\n  const said = String(c.server_said || '').toLowerCase();\n  const code = String(c.smtp_code || '');\n  const result = (kind, reason, next, next_step = '') => ({ kind, reason, next, next_step });\n\n  if (c.gmail_error) return result('gmail', 'Gmail could not be read when this bounce came in.', 'needs_you', 'Check the Gmail connection in n8n, then resend by hand.');\n  if (!c.found) return result('no_original', 'I could not find the message in your Sent folder.', 'needs_you', 'Open the bounce mail and resend by hand if it matters.');\n  if (c.second_bounce) return result('second_bounce', 'The new address bounced too.', 'needs_you', 'Call or message this person. The workflow never tries a third address by itself.');\n  if (/domain.{0,60}(not found|couldn.t be found|does not exist|no such)|nxdomain|dns error|host unknown|unrouteable/.test(said) || code === '5.1.2')\n    return result('wrong_domain', 'The part after the @ does not exist.', 'find');\n  if (/no such user|user unknown|unknown user|does not exist|address not found|recipient not found|unknown recipient|invalid recipient|no mailbox|address rejected|mailbox unavailable|disabled|inactive/.test(said) || /^5\\.1\\.(1|0|3|6|10)$|^5\\.2\\.1$/.test(code))\n    return result('wrong_address', 'This mailbox does not exist or was closed.', 'find');\n  if (/quota|mailbox (is )?full|insufficient storage|out of storage/.test(said) || /^[45]\\.2\\.2$/.test(code))\n    return result('full', 'The mailbox is full.', 'waiting', 'Checked again automatically.');\n  if (/^5\\.7\\./.test(code) || /spam|blocked|block ?list|black ?list|policy|dmarc|dkim|spf|unauthenticated|reputation/.test(said))\n    return result('refused', 'Their server refused your mail. The address may be fine.', 'needs_you', 'Another address will not help. Check SPF, DKIM and DMARC of your domain and read the server answer.');\n  if (/too large|size limit|exceeds/.test(said) || /^5\\.(2\\.3|3\\.4)$/.test(code))\n    return result('too_large', 'The message was too large for them.', 'needs_you', 'Send a link to the files instead.');\n  if (/^4\\./.test(code) || /timed? ?out|temporar|try again|connection refused/.test(said))\n    return result('no_answer', 'Their server did not take the mail in time.', 'waiting', 'Checked again automatically.');\n  return result('unclear', 'The server gave no clear reason.', 'needs_you', 'Read the server answer and decide by hand.');\n}\n\nconst sampleRun = $('Try it with sample bounces').isExecuted;\nconst cases = sampleRun ? $input.all().map((i) => i.json) : (() => {\n  const row = $('When one bounce is handed over').first().json;\n  const past = $('Look up past rescues').all().map((i) => i.json).filter((r) => r.recipient);\n  const mail = $input.first()?.json || {};\n  const found = Boolean(mail.id);\n  // The name typed next to the address in the original mail helps to find the person again.\n  const typed = [mail.To, mail.Cc, mail.Bcc].filter(Boolean).join(',').split(/,(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)/)\n    .find((p) => p.toLowerCase().includes(row.recipient)) || '';\n  return [{\n    ...row, found,\n    gmail_error: Boolean(mail.error),\n    original_id: mail.id || '',\n    subject: mail.Subject || row.subject || '',\n    first_words: mail.snippet || '',\n    to_name: typed.includes('<') ? typed.split('<')[0].replace(/\"/g, '').trim() : '',\n    second_bounce: past.some((r) => r.resent_to === row.recipient && r.resent_id && r.resent_id === mail.id),\n    earlier_fix: past.filter((r) => r.recipient === row.recipient && r.status === 'resent' && r.resent_to !== row.recipient).pop()?.resent_to || '',\n  }];\n})();\n\nconst freeMail = /^(gmail|googlemail|yahoo|ymail|hotmail|outlook|live|msn|icloud|me|aol|gmx|web|proton|protonmail|mail|zoho|yandex)\\./;\nreturn cases.map((c) => {\n  const d = diagnose(c);\n  const secondLook = c.status === 'waiting' && c.found && !c.second_bounce; // a full mailbox, checked again\n  const tries = Number(c.tries || 0) + (d.next === 'waiting' || secondLook ? 1 : 0);\n  const [local, domain] = c.recipient.split('@');\n  const words = [`from:${local}`, c.to_name && `from:\"${c.to_name}\"`, !freeMail.test(domain) && `from:${domain}`].filter(Boolean);\n  return { json: {\n    ...c, ...d, tries,\n    second_look: secondLook,\n    look_up: d.next === 'find' || secondLook,\n    mailbox_query: `{${words.join(' ')}} -from:mailer-daemon -from:me newer_than:3y`,\n    check_on: $now.plus({ days: Number(settings.days_between_tries) || 3 }).toISO(),\n  } };\n});"
+      },
+      "id": "3ea0c87a-c357-4dcc-89af-bddee36f7261",
+      "name": "Find out why it failed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1702,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9485475d-8bb4-4bf0-853f-f79715b98e22",
+              "leftValue": "={{ $json.look_up }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "0b3d2bda-d3dd-4906-8a23-7ecf336a71bc",
+      "name": "Can another address help?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1932,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e27b44cd-4f1c-4c55-87e7-e2a42dd0da9e",
+              "leftValue": "={{ $json.sample }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "e1a8f3e7-d247-40f9-8f09-4722d95272fe",
+      "name": "Use sample lookups?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2254,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://truzelo.com/api/verify",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ email: $json.recipient, mode: 'quick' }) }}",
+        "options": {
+          "timeout": 60000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 600
+            }
+          }
+        }
+      },
+      "id": "89acfd5f-1601-4e50-8611-ef37073b68ab",
+      "name": "Check the failed address",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2484,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 40,
+        "filters": {
+          "q": "={{ $('Find out why it failed').first().json.mailbox_query }}"
+        }
+      },
+      "id": "6584abcc-4461-424d-8bea-153114abf0eb",
+      "name": "Search my mailbox for this person",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2714,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Gathers addresses that have a reason to be right. It never guesses first.last@ patterns.\nconst limit = Math.min(Number($('Settings').first().json.addresses_to_check) || 3, 5);\nconst cases = $('Find out why it failed').all().map((i) => i.json).filter((c) => c.look_up);\n\nconst clean = (s) => String(s || '').toLowerCase().replace(/\\+.*$/, '').replace(/[._-]/g, '');\nconst words = (s) => String(s || '').toLowerCase().split(/[^\\p{L}\\p{N}]+/u).filter((w) => w.length > 1).sort().join(' ');\nconst freeMail = /^(gmail|googlemail|yahoo|ymail|hotmail|outlook|live|msn|icloud|me|aol|gmx|web|proton|protonmail|mail|zoho|yandex)\\./;\n// Number of single-letter slips between two words; swapped neighbours count as one.\nfunction slips(a, b) {\n  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);\n  for (let j = 0; j <= b.length; j++) d[0][j] = j;\n  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {\n    const same = a[i - 1] === b[j - 1] ? 0 : 1;\n    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + same);\n    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);\n  }\n  return d[a.length][b.length];\n}\n\nconst out = [];\nfor (const c of cases) {\n  const failedCheck = c.sample ? c.sample_checks[c.recipient] : $('Check the failed address').first().json;\n  const hits = c.sample ? c.sample_mail : $('Search my mailbox for this person').all().map((i) => i.json).filter((m) => m.From);\n  const [local, domain] = c.recipient.split('@');\n  const wanted = words(c.to_name) || words(local);\n  const found = new Map();\n  const offer = (address, rank, why) => {\n    address = String(address || '').toLowerCase().trim();\n    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(address) || address === c.owner) return;\n    if (address === c.recipient && rank !== 0) return;\n    if (/^(no-?reply|do-?not-?reply|mailer-daemon|postmaster|notifications?)@/.test(address)) return;\n    const old = found.get(address);\n    if (!old || rank < old.rank) found.set(address, { address, rank, why });\n  };\n\n  if (failedCheck.sendable === 'yes') offer(c.recipient, 0, c.second_look ? 'Same address. It accepts mail again.' : 'Same address. It accepts mail now.');\n  offer(c.earlier_fix, 1, 'You chose this address for the same person before.');\n  for (const m of [...hits].sort((a, b) => Number(b.internalDate || 0) - Number(a.internalDate || 0))) {\n    const address = (String(m.From).match(/<([^>]+)>/) || [, String(m.From)])[1].toLowerCase().trim();\n    const name = String(m.From).includes('<') ? String(m.From).split('<')[0].replace(/\"/g, '').trim() : '';\n    const [l, d] = address.split('@');\n    if (!d) continue;\n    const day = m.internalDate ? DateTime.fromMillis(Number(m.internalDate)).toFormat('d LLL yyyy') : '';\n    const wrote = `wrote to you${day ? ' on ' + day : ''}`;\n    const nearLocal = slips(clean(l), clean(local)) <= (clean(local).length > 5 ? 2 : 1);\n    if ((name && words(name) === wanted) || (nearLocal && (d === domain || slips(d, domain) <= 2)))\n      offer(address, 2, `${name || address} ${wrote}.`);\n    else if (d === domain && !freeMail.test(d)) offer(address, 4, `Someone else at this company: ${name || address} ${wrote}.`);\n  }\n  offer(failedCheck.typo, 3, 'Probably a typing mistake in the part after the @.');\n\n  const list = [...found.values()].sort((a, b) => a.rank - b.rank).slice(0, limit);\n  const shared = { bounce_id: c.bounce_id, recipient: c.recipient, sample: Boolean(c.sample), failed_check: failedCheck.reason || 'Could not be checked right now.' };\n  if (!list.length) out.push({ json: { ...shared, address: '' } });\n  for (const o of list) out.push({ json: { ...shared, ...o } });\n}\nreturn out;"
+      },
+      "id": "a8d66b5a-ab30-4064-873c-00e701c093ab",
+      "name": "Collect possible addresses",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2944,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "274d5fdc-c1a6-45f2-8502-bc50639fca57",
+              "leftValue": "={{ Boolean($json.address) && !$json.sample }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "c9738ce1-1235-4b0a-83b0-37dd8c90fe78",
+      "name": "Anything left to check?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3174,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://truzelo.com/api/verify",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ email: $json.address, mode: 'quick' }) }}",
+        "options": {
+          "timeout": 60000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 600
+            }
+          }
+        }
+      },
+      "id": "a97e865a-1d97-41e3-8eab-7ae082a4a092",
+      "name": "Check each possible address",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3404,
+        -200
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Joins the checks with the reasons and writes the mail and the form you answer.\nconst settings = $('Settings').first().json;\nconst offers = $('Collect possible addresses').all().map((i) => i.json);\nconst cases = $('Find out why it failed').all().map((i) => i.json).filter((c) => c.look_up);\nconst live = $('Check each possible address').isExecuted ? $('Check each possible address').all().map((i) => i.json) : [];\n\nreturn cases.map((c) => {\n  const checked = offers.filter((o) => o.bounce_id === c.bounce_id && o.recipient === c.recipient && o.address).map((o) => {\n    const r = (c.sample ? c.sample_checks[o.address] : live.find((x) => x.email === o.address)) || {};\n    const verdict = r.sendable === 'yes' ? 'can receive mail' : r.sendable === 'no' ? 'cannot receive mail' : r.sendable ? 'not certain' : 'not checked, Truzelo gave no answer';\n    return { ...o, usable: r.sendable !== 'no', verdict, detail: r.reason || '' };\n  });\n  const usable = checked.filter((o) => o.usable);\n  const same = usable.find((o) => o.address === c.recipient);\n\n  // A mailbox that is still full waits for its next turn until the tries run out.\n  if (c.second_look && !same && c.tries < Number(settings.tries_for_a_full_mailbox))\n    return { json: { ...c, next: 'waiting' } };\n\n  const lines = [\n    `\"${c.subject || 'No subject'}\" did not reach ${c.to_name ? c.to_name + ' at ' : ''}${c.recipient}.`,\n    c.reason,\n    '',\n    checked.length ? 'What I found:' : 'I found no other address for this person. If you know one, type it in the form.',\n    ...checked.flatMap((o) => [`${o.usable ? '✓' : '✕'} ${o.address} (${o.verdict}). ${o.why}`, '']),\n    ...(checked.length ? [] : ['']),\n    'Nothing is sent until you choose.',\n  ];\n  return { json: {\n    ...c,\n    next: 'ask',\n    message: lines.join('\\n'),\n    offers: checked,\n    form: [\n      { fieldLabel: 'What should happen?', fieldType: 'dropdown', requiredField: true, fieldOptions: { values: [\n        ...usable.map((o) => ({ option: `Send it to ${o.address}` })),\n        { option: 'Send it to the address I type below' },\n        { option: 'Do not send, put it on my morning list' },\n        { option: 'Do not send, close it' }] } },\n      { fieldLabel: 'Another address', fieldType: 'text', placeholder: 'name@example.com', requiredField: false },\n    ],\n  } };\n});"
+      },
+      "id": "dfc49173-fb2c-4b5a-8224-781f3c0fb1e5",
+      "name": "Compare and explain",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3634,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "55541c7d-6cde-446f-889f-8f6ae36e6890",
+                    "leftValue": "={{ $json.sample }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Sample: only show it"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "479dd475-ac27-4385-82ff-81fac0877b83",
+                    "leftValue": "={{ $json.next }}",
+                    "rightValue": "ask",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Ask me"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "02bf3bfb-eec2-4837-8501-5decc0425d16",
+                    "leftValue": "={{ $json.next !== 'ask' }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Save it"
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "b3aa73dc-ff9f-4cad-81d6-8bc4da7e809e",
+      "name": "What happens next?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        3864,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c8d93ed3-0436-422b-8c8c-42d5a6bba325",
+              "name": "bounced",
+              "value": "={{ $json.recipient }}",
+              "type": "string"
+            },
+            {
+              "id": "798e17f1-81e2-4739-83b0-eadf82fe9da4",
+              "name": "subject",
+              "value": "={{ $json.subject }}",
+              "type": "string"
+            },
+            {
+              "id": "f846bafa-7cbb-4a5e-879d-637cc04addf4",
+              "name": "why",
+              "value": "={{ $json.reason }}",
+              "type": "string"
+            },
+            {
+              "id": "ce8c5eff-62ee-4399-85c5-9e5c4ae65e84",
+              "name": "next",
+              "value": "={{ { ask: 'You get a mail with a form and choose', waiting: 'Checked again in ' + $('Settings').first().json.days_between_tries + ' days', needs_you: 'Goes on your morning list' }[$json.next] }}",
+              "type": "string"
+            },
+            {
+              "id": "382c7b4e-8517-4379-8c5f-df4c20f39220",
+              "name": "details",
+              "value": "={{ $json.next === \"ask\" ? $json.message : $json.next_step }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b90f9506-c1d1-451f-8fd5-67af87a54239",
+      "name": "See what would happen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4186,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Bounce rescue",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "bounce_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.bounce_id }}"
+            },
+            {
+              "keyName": "recipient",
+              "condition": "eq",
+              "keyValue": "={{ $json.recipient }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "asked",
+            "subject": "={{ $('Find out why it failed').first().json.subject }}",
+            "reason": "={{ $('Find out why it failed').first().json.reason }}",
+            "original_id": "={{ $('Find out why it failed').first().json.original_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "subject",
+              "displayName": "subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "original_id",
+              "displayName": "original_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "8e82493e-85bb-45bb-8057-5cbbbede1504",
+      "name": "Note that I was asked",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1242,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "={{ $('Settings').first().json.ask_me_at || $('Find out why it failed').first().json.owner }}",
+        "subject": "={{ 'Your mail to ' + $('Find out why it failed').first().json.recipient + ' came back' }}",
+        "message": "={{ ($('Explain and ask again').isExecuted ? $('Explain and ask again').last().json.notice + '\\n\\n' : '') + $('Compare and explain').first().json.message }}",
+        "responseType": "customForm",
+        "defineForm": "json",
+        "jsonOutput": "={{ JSON.stringify($('Compare and explain').first().json.form) }}",
+        "options": {
+          "messageButtonLabel": "Choose what happens",
+          "responseFormTitle": "Where should this mail go?",
+          "responseFormDescription": "={{ 'It was sent to ' + $('Find out why it failed').first().json.recipient + ' with the subject \"' + $('Find out why it failed').first().json.subject + '\".' }}",
+          "responseFormButtonLabel": "Do it",
+          "limitWaitTime": {
+            "values": {
+              "limitType": "afterTimeInterval",
+              "resumeAmount": "={{ $('Settings').first().json.days_to_answer }}",
+              "resumeUnit": "days"
+            }
+          },
+          "appendAttribution": false
+        }
+      },
+      "id": "4f8d96f0-2135-4fb9-8e4a-cce7eb8e26db",
+      "name": "Ask me where it should go",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1472,
+        640
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Only an address that was offered, or one you typed yourself, can be used.\nconst c = $('Compare and explain').first().json;\nconst answer = $input.first().json.data || {};\nconst picked = String(answer['What should happen?'] || '');\nconst typed = String(answer['Another address'] || '').trim().toLowerCase();\nconst save = (next, reason, next_step) => [{ json: { ...c, choice: 'save', next, reason, next_step } }];\n\nif (!picked) return save('needs_you', c.reason, `No answer within ${$('Settings').first().json.days_to_answer} days. Decide by hand.`);\nif (picked.endsWith('close it')) return save('closed', c.reason, 'Closed by you.');\nif (picked.endsWith('morning list')) return save('needs_you', c.reason, 'You wanted to handle this one yourself.');\nif (picked.startsWith('Send it to the address I type')) return [{ json: { ...c, choice: 'typed', to: typed } }];\nconst offered = c.offers.find((o) => o.usable && picked === `Send it to ${o.address}`);\nif (offered) return [{ json: { ...c, choice: 'resend', to: offered.address } }];\nreturn save('needs_you', c.reason, 'The answer was not clear. Decide by hand.');"
+      },
+      "id": "bdc3520b-488f-438a-8c95-c779e65fcb2d",
+      "name": "Read my answer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1702,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "560abdd2-b210-427c-88c8-9ef99d20e5bb",
+                    "leftValue": "={{ $json.choice }}",
+                    "rightValue": "resend",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Resend"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "33d08685-af61-4ac0-84f0-5ca8d83a1e52",
+                    "leftValue": "={{ $json.choice }}",
+                    "rightValue": "typed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Check what I typed"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a4c1aad5-2754-4111-8acd-282ac7821c34",
+                    "leftValue": "={{ $json.choice }}",
+                    "rightValue": "save",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Do not resend"
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "09e4afb9-f21e-4421-84b7-707789dad1dd",
+      "name": "What did I choose?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1932,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://truzelo.com/api/verify",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ email: $json.to, mode: 'quick' }) }}",
+        "options": {
+          "timeout": 60000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 600
+            }
+          }
+        }
+      },
+      "id": "2d890bab-29e8-4adc-85dd-a5b8e1d32f4d",
+      "name": "Check the address I typed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2208,
+        780
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0f232db9-fc36-4682-860a-2e75624132df",
+              "leftValue": "={{ $json.sendable !== 'no' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "ae9b1974-1698-4b16-8086-9b82032cfd25",
+      "name": "Can it receive mail?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2438,
+        780
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// The typed address cannot receive mail, so the same form is sent once more with the reason on top.\nconst check = $input.first().json;\nconst typed = $('Read my answer').last().json.to;\nconst c = $('Compare and explain').first().json;\nreturn [{ json: {\n  bounce_id: c.bounce_id,\n  recipient: c.recipient,\n  notice: typed ? `${typed} cannot receive mail either: ${check.reason || 'it is not a valid address.'} Please choose again.` : 'You chose to type an address, but the box was empty. Please choose again.',\n} }];"
+      },
+      "id": "d9d15079-942f-405a-8e45-1574b94a099f",
+      "name": "Explain and ask again",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2438,
+        1000
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Bounce rescue",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "bounce_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Find out why it failed').first().json.bounce_id }}"
+            },
+            {
+              "keyName": "recipient",
+              "condition": "eq",
+              "keyValue": "={{ $('Find out why it failed').first().json.recipient }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "sending",
+            "resent_to": "={{ $('Read my answer').last().json.to }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "resent_to",
+              "displayName": "resent_to",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "81a635bb-0134-4f6f-8632-5593df984641",
+      "name": "Mark it as being sent",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2806,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "messageId": "={{ $('Find out why it failed').first().json.original_id }}",
+        "simple": false,
+        "options": {
+          "downloadAttachments": true,
+          "dataPropertyAttachmentsPrefixName": "file_"
+        }
+      },
+      "id": "98b0f09d-1311-4345-8043-14c5d3030ccb",
+      "name": "Get the full message and files",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        3036,
+        640
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "33abcbe3-b5d8-4385-8649-ae42cf2510b0",
+              "leftValue": "={{ Object.keys($binary ?? {}).length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "09e9a259-d08e-40a0-86f4-fbb517cdf974",
+      "name": "Did it have files?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3266,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Read my answer').last().json.to }}",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ ($('Settings').first().json.note_on_top ? '<p>' + $('Settings').first().json.note_on_top + '</p>' : '') + ($json.html || $json.textAsHtml || $json.text || '') }}",
+        "options": {
+          "appendAttribution": false,
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "={{ Object.keys($binary).join(',') }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "22ff26e7-9bfd-43c5-8b61-765a2cb8e5a0",
+      "name": "Resend it with the files",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        3496,
+        560
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Read my answer').last().json.to }}",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ ($('Settings').first().json.note_on_top ? '<p>' + $('Settings').first().json.note_on_top + '</p>' : '') + ($json.html || $json.textAsHtml || $json.text || '') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "ede5f195-87b9-415f-879a-88aaac5fbe7b",
+      "name": "Resend it",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        3496,
+        760
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Bounce rescue",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "bounce_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Find out why it failed').first().json.bounce_id }}"
+            },
+            {
+              "keyName": "recipient",
+              "condition": "eq",
+              "keyValue": "={{ $('Find out why it failed').first().json.recipient }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "resent",
+            "resent_id": "={{ $json.id }}",
+            "next_step": ""
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "next_step",
+              "displayName": "next_step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "resent_id",
+              "displayName": "resent_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "747ca8a1-e3cf-43f6-8011-0061d6b5eba0",
+      "name": "Record the rescue",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3771.9999999999995,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Gmail refused the resend or the message is gone. Keep the case open instead of losing it.\nconst c = $('Find out why it failed').first().json;\nconst error = $input.first().json.error;\nconst said = String(error?.message || error || 'no reason given').replace(/\\(item \\d+\\)/, '').trim().replace(/\\.$/, '').slice(0, 200);\nreturn [{ json: {\n  ...c,\n  next: 'needs_you',\n  reason: 'The resend did not go out.',\n  next_step: `Gmail said: ${said}. Check your Sent folder, then resend by hand.`,\n} }];"
+      },
+      "id": "dd3e27ca-017c-41eb-887e-36684c34c0fe",
+      "name": "Say what went wrong",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3771.9999999999995,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Bounce rescue",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "bounce_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.bounce_id }}"
+            },
+            {
+              "keyName": "recipient",
+              "condition": "eq",
+              "keyValue": "={{ $json.recipient }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "={{ $json.next }}",
+            "subject": "={{ $json.subject }}",
+            "reason": "={{ $json.reason }}",
+            "next_step": "={{ $json.next_step }}",
+            "tries": "={{ $json.tries }}",
+            "check_on": "={{ $json.check_on }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "subject",
+              "displayName": "subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "next_step",
+              "displayName": "next_step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "tries",
+              "displayName": "tries",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "check_on",
+              "displayName": "check_on",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "date",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "26d9da51-19be-435c-8675-b0f9b2f6201d",
+      "name": "Save the outcome",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        4186,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Bounce rescue",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "condition": "eq",
+              "keyValue": "waiting"
+            },
+            {
+              "keyName": "check_on",
+              "condition": "lte",
+              "keyValue": "={{ $now.toISO() }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "613bc05b-ca5e-495d-87dd-f50973a3caf0",
+      "name": "Find full mailboxes due today",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1242,
+        -1000
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Bounce rescue",
+          "mode": "name"
+        },
+        "matchType": "anyCondition",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "condition": "eq",
+              "keyValue": "needs_you"
+            },
+            {
+              "keyName": "status",
+              "condition": "eq",
+              "keyValue": "new"
+            },
+            {
+              "keyName": "status",
+              "condition": "eq",
+              "keyValue": "sending"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "8cd166c1-c63e-43ae-86e3-68f0e87ca498",
+      "name": "Get every open bounce",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1242,
+        -1200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One mail for everything still open, and only when there is something new on the list.\nconst now = Date.now();\nconst esc = (s) => String(s ?? '').replace(/[&<>\"]/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;' }[x]));\nconst open = $input.all().map((i) => i.json).filter((r) => r.id && (r.status === 'needs_you' || now - new Date(r.updatedAt).getTime() > 24 * 3600 * 1000));\nif (!open.length) return [];\nconst row = (r) => {\n  const stuck = r.status !== 'needs_you';\n  return `<li style=\"margin-bottom:10px\"><b>${esc(r.recipient)}</b>${r.subject ? ', ' + esc(r.subject) : ''}<br>${esc(stuck ? 'The run stopped before it was finished.' : r.reason)} ${esc(stuck ? 'Check your Sent folder before you resend.' : r.next_step)}</li>`;\n};\nreturn [{ json: {\n  owner: open[0].owner,\n  subject: `${open.length} bounced ${open.length === 1 ? 'mail needs' : 'mails need'} you`,\n  html: `<p>These could not be fixed without you:</p><ul>${open.map(row).join('')}</ul>`,\n  ids: open.map((r) => r.id),\n} }];"
+      },
+      "id": "2dae1826-2f57-4fcd-82af-245f742f0fb6",
+      "name": "Write my morning list",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1472,
+        -1200
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Settings').first().json.ask_me_at || $json.owner }}",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "90d6024c-0269-43b3-8faf-5b68f0978b04",
+      "name": "Mail me the list",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1702,
+        -1200
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Bounce rescue",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "told"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "0e90bfe2-6f6b-441d-81fb-c07f6db6a8a8",
+      "name": "Mark them as told",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2162,
+        -1200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// The mail went out, so these rows leave the list.\nreturn $('Write my morning list').first().json.ids.map((id) => ({ json: { id } }));"
+      },
+      "id": "f0467aed-5a2a-43ce-8985-1e48a2e4a76c",
+      "name": "One row each",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1932,
+        -1200
+      ]
+    }
+  ],
+  "connections": {
+    "When a bounce arrives": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Try it with sample bounces": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When one bounce is handed over": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every morning at 8": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Sample run?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample run?": {
+      "main": [
+        [
+          {
+            "node": "Load sample bounces",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create the tracker if missing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create the tracker if missing": {
+      "main": [
+        [
+          {
+            "node": "What started this run?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "What started this run?": {
+      "main": [
+        [
+          {
+            "node": "Find full mailboxes due today",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get every open bounce",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read each failed address",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Look up past rescues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read each failed address": {
+      "main": [
+        [
+          {
+            "node": "Only bounces not seen before",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only bounces not seen before": {
+      "main": [
+        [
+          {
+            "node": "Add it to the tracker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add it to the tracker": {
+      "main": [
+        [
+          {
+            "node": "Give each bounce its own run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Look up past rescues": {
+      "main": [
+        [
+          {
+            "node": "Get the message that failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get the message that failed": {
+      "main": [
+        [
+          {
+            "node": "Find out why it failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load sample bounces": {
+      "main": [
+        [
+          {
+            "node": "Find out why it failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find out why it failed": {
+      "main": [
+        [
+          {
+            "node": "Can another address help?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Can another address help?": {
+      "main": [
+        [
+          {
+            "node": "Use sample lookups?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "What happens next?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Use sample lookups?": {
+      "main": [
+        [
+          {
+            "node": "Collect possible addresses",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check the failed address",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check the failed address": {
+      "main": [
+        [
+          {
+            "node": "Search my mailbox for this person",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search my mailbox for this person": {
+      "main": [
+        [
+          {
+            "node": "Collect possible addresses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect possible addresses": {
+      "main": [
+        [
+          {
+            "node": "Anything left to check?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anything left to check?": {
+      "main": [
+        [
+          {
+            "node": "Check each possible address",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Compare and explain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check each possible address": {
+      "main": [
+        [
+          {
+            "node": "Compare and explain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare and explain": {
+      "main": [
+        [
+          {
+            "node": "What happens next?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "What happens next?": {
+      "main": [
+        [
+          {
+            "node": "See what would happen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Note that I was asked",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save the outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Note that I was asked": {
+      "main": [
+        [
+          {
+            "node": "Ask me where it should go",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask me where it should go": {
+      "main": [
+        [
+          {
+            "node": "Read my answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read my answer": {
+      "main": [
+        [
+          {
+            "node": "What did I choose?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "What did I choose?": {
+      "main": [
+        [
+          {
+            "node": "Mark it as being sent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check the address I typed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save the outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check the address I typed": {
+      "main": [
+        [
+          {
+            "node": "Can it receive mail?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Can it receive mail?": {
+      "main": [
+        [
+          {
+            "node": "Mark it as being sent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Explain and ask again",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Explain and ask again": {
+      "main": [
+        [
+          {
+            "node": "Ask me where it should go",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark it as being sent": {
+      "main": [
+        [
+          {
+            "node": "Get the full message and files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get the full message and files": {
+      "main": [
+        [
+          {
+            "node": "Did it have files?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Say what went wrong",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Did it have files?": {
+      "main": [
+        [
+          {
+            "node": "Resend it with the files",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resend it",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resend it with the files": {
+      "main": [
+        [
+          {
+            "node": "Record the rescue",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Say what went wrong",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resend it": {
+      "main": [
+        [
+          {
+            "node": "Record the rescue",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Say what went wrong",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Say what went wrong": {
+      "main": [
+        [
+          {
+            "node": "Save the outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find full mailboxes due today": {
+      "main": [
+        [
+          {
+            "node": "Give each bounce its own run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get every open bounce": {
+      "main": [
+        [
+          {
+            "node": "Write my morning list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write my morning list": {
+      "main": [
+        [
+          {
+            "node": "Mail me the list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mail me the list": {
+      "main": [
+        [
+          {
+            "node": "One row each",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One row each": {
+      "main": [
+        [
+          {
+            "node": "Mark them as told",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
