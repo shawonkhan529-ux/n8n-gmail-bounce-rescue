@@ -4,8 +4,8 @@
     {
       "parameters": {
         "content": "## Rescue bounced Gmail messages: find the right address, approve, resend\n\nA quote or invoice that bounces is easy to miss. This workflow does more than log the bounce. It finds out why the mail failed, looks for the right address, asks you, and sends the original message again with its files. Nothing goes to anyone else until you choose.\n\n### How it works\n1. A bounce arrives in Gmail. Each failed address gets its own row in a tracker and its own run.\n2. The server's answer becomes plain words: wrong address, full mailbox, refused mail or too large.\n3. For a wrong address it searches people who wrote to you, your earlier fixes and typing mistakes. Truzelo checks which of them can receive mail.\n4. You get a mail with the findings and a form. Pick an address, type one, or leave it.\n5. The original is resent once. If that bounces too, it stops and tells you.\n6. Full mailboxes are checked again later. Every morning you get one list of what still needs you.\n\n### Setup\n1. Run **Try it with sample bounces**. It needs no accounts.\n2. Connect Gmail to all Gmail nodes.\n3. Add your Truzelo API key as a Bearer Auth credential in the three check nodes.\n4. Publish the workflow. The tracker table creates itself.\n\n### Customization\nChange the limits in **Settings**. Leave `ask_me_at` empty to be asked in the mailbox that got the bounce.\n\nMade for one-to-one mail, not bulk campaigns. Tested on n8n 2.50.20 and n8n Cloud 3.7.6.",
-        "width": 640,
-        "height": 700,
+        "width": 672,
+        "height": 608,
         "color": 1
       },
       "id": "c8383172-aeab-42a6-8c1f-4ae7cdbe1ae1",
@@ -13,15 +13,15 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -80,
-        -1380
+        -64,
+        -1136
       ]
     },
     {
       "parameters": {
-        "content": "## Start and settings\nAll four starts share one Settings node. The sample run stops before any mail or tracker.",
-        "width": 1270,
-        "height": 960,
+        "content": "## Start and settings\nAll four starts share one Settings node. The sample run needs no accounts and stops before any mail or tracker.",
+        "width": 1152,
+        "height": 1008,
         "color": 7
       },
       "id": "078d2f42-9556-43b6-8c4c-cf9d5c4cc907",
@@ -29,31 +29,15 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -80,
-        -420
+        -64,
+        -480
       ]
     },
     {
       "parameters": {
-        "content": "## 1. Catch each bounce once\nOne bounce mail can report several addresses. The tracker makes sure none is handled twice, and each one waits for your answer on its own.",
-        "width": 930,
-        "height": 380,
-        "color": 7
-      },
-      "id": "4d473306-fda4-49ca-8797-c63d787e9b48",
-      "name": "n1",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        1182,
-        -740
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## 2. Find out why it failed\nReads the server's answer. Only a wrong address goes on to the search. A refused mail needs a fix in your domain settings, so another address would not help.",
-        "width": 930,
-        "height": 560,
+        "content": "## 1. Find out why it failed\nReads the server's answer. Only a wrong address goes on to the search. A refused mail needs a fix in your domain settings, so another address would not help.",
+        "width": 928,
+        "height": 592,
         "color": 7
       },
       "id": "969bf563-049e-4713-840f-0ba055517602",
@@ -61,63 +45,31 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1182,
-        -280
+        1280,
+        -160
       ]
     },
     {
       "parameters": {
-        "content": "## 3. Look for the right address\nUses people who really wrote to you, earlier fixes and typing mistakes. It never guesses name patterns. Truzelo then checks each one, and ruled-out addresses stay visible with the reason.",
-        "width": 2312,
-        "height": 720,
-        "color": 7
-      },
-      "id": "628d7352-8874-4b83-8378-f255914bd8a3",
-      "name": "n3",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        2194,
-        -440
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## 4. You decide\nOnly an address from the list, or one you type, can be used. A typed address is checked first. No answer in time puts the case on your morning list.",
-        "width": 1436,
-        "height": 760,
-        "color": 7
-      },
-      "id": "eb3b6a9d-0c3b-4213-8504-4a78750eec7c",
-      "name": "n4",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        1182,
-        440
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## 5. Resend once and record it\nSends the original text and files to the one address you chose, never to the others on the first mail. If Gmail refuses, the case stays open.",
-        "width": 1620,
-        "height": 740,
-        "color": 7
-      },
-      "id": "64348bbd-ae57-4ab1-8ffc-7409f1556563",
-      "name": "n5",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        2746,
-        360
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## Every morning: nothing gets lost\nChecks full mailboxes that are due again. Then mails you one list of open cases, only when something new is on it.",
-        "width": 1160,
+        "content": "## New bounce: one run for each address\nOne bounce mail can report several addresses. The tracker makes sure none is handled twice. Full mailboxes that are due again come in here too.",
+        "width": 928,
         "height": 560,
+        "color": 7
+      },
+      "id": "4d473306-fda4-49ca-8797-c63d787e9b48",
+      "name": "n1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1280,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Every morning: nothing gets lost\nMails you one list of open cases, only when something new is on it.",
+        "width": 1152,
+        "height": 336,
         "color": 7
       },
       "id": "80c0ce57-1b8a-4122-870c-b66f70fc2124",
@@ -125,15 +77,63 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1182,
-        -1380
+        1280,
+        1152
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Look for the right address\nUses people who really wrote to you, earlier fixes and typing mistakes. It never guesses name patterns. Truzelo then checks each one, and ruled-out addresses stay visible with the reason.",
+        "width": 1712,
+        "height": 816,
+        "color": 7
+      },
+      "id": "628d7352-8874-4b83-8378-f255914bd8a3",
+      "name": "n3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2400,
+        -896
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. You decide\nOnly an address from the list, or one you type, can be used. A typed address is checked first. No answer in time puts the case on your morning list.",
+        "width": 1824,
+        "height": 1344,
+        "color": 7
+      },
+      "id": "eb3b6a9d-0c3b-4213-8504-4a78750eec7c",
+      "name": "n4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4192,
+        -416
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Resend once and record it\nSends the original text and files to the one address you chose, never to the others on the first mail. If Gmail refuses, the case stays open.",
+        "width": 1488,
+        "height": 832,
+        "color": 7
+      },
+      "id": "64348bbd-ae57-4ab1-8ffc-7409f1556563",
+      "name": "n5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        6208,
+        -160
       ]
     },
     {
       "parameters": {
         "content": "**Keep this mailbox private.** Anyone who opens the link in this mail can choose for you.",
-        "width": 220,
-        "height": 130,
+        "width": 224,
+        "height": 304,
         "color": 3
       },
       "id": "061ac0bb-1fc2-4245-8196-ce61dedbbdf1",
@@ -141,8 +141,8 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1422,
-        810
+        4640,
+        112
       ]
     },
     {
@@ -169,7 +169,7 @@
       "typeVersion": 1.2,
       "position": [
         0,
-        0
+        -112
       ]
     },
     {
@@ -180,7 +180,7 @@
       "typeVersion": 1,
       "position": [
         0,
-        -200
+        -336
       ]
     },
     {
@@ -193,7 +193,7 @@
       "typeVersion": 1.1,
       "position": [
         0,
-        200
+        112
       ]
     },
     {
@@ -213,7 +213,7 @@
       "typeVersion": 1.2,
       "position": [
         0,
-        400
+        336
       ]
     },
     {
@@ -266,8 +266,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        230,
-        100
+        224,
+        0
       ]
     },
     {
@@ -301,8 +301,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        460,
-        100
+        448,
+        0
       ]
     },
     {
@@ -314,8 +314,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        690,
-        -100
+        672,
+        0
       ]
     },
     {
@@ -400,8 +400,8 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        690,
-        200
+        672,
+        240
       ],
       "executeOnce": true
     },
@@ -409,56 +409,6 @@
       "parameters": {
         "rules": {
           "values": [
-            {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "loose",
-                  "version": 2
-                },
-                "conditions": [
-                  {
-                    "id": "9954ec53-f074-4d44-890b-b5f25e4d1675",
-                    "leftValue": "={{ $('Every morning at 8').isExecuted }}",
-                    "rightValue": "",
-                    "operator": {
-                      "type": "boolean",
-                      "operation": "true",
-                      "singleValue": true
-                    }
-                  }
-                ],
-                "combinator": "and"
-              },
-              "renameOutput": true,
-              "outputKey": "Morning check"
-            },
-            {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "loose",
-                  "version": 2
-                },
-                "conditions": [
-                  {
-                    "id": "edcaf225-0908-40a9-876c-4dfcc5c4c6c4",
-                    "leftValue": "={{ $('When a bounce arrives').isExecuted }}",
-                    "rightValue": "",
-                    "operator": {
-                      "type": "boolean",
-                      "operation": "true",
-                      "singleValue": true
-                    }
-                  }
-                ],
-                "combinator": "and"
-              },
-              "renameOutput": true,
-              "outputKey": "New bounce mail"
-            },
             {
               "conditions": {
                 "options": {
@@ -483,6 +433,56 @@
               },
               "renameOutput": true,
               "outputKey": "One bounce"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "edcaf225-0908-40a9-876c-4dfcc5c4c6c4",
+                    "leftValue": "={{ $('When a bounce arrives').isExecuted }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "New bounce"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "9954ec53-f074-4d44-890b-b5f25e4d1675",
+                    "leftValue": "={{ $('Every morning at 8').isExecuted }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Morning"
             }
           ]
         },
@@ -494,8 +494,8 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        920,
-        200
+        896,
+        224
       ]
     },
     {
@@ -507,8 +507,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1242,
-        -560
+        1344,
+        672
       ]
     },
     {
@@ -540,8 +540,8 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1472,
-        -560
+        1568,
+        672
       ]
     },
     {
@@ -679,8 +679,8 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1702,
-        -560
+        1792,
+        672
       ]
     },
     {
@@ -708,8 +708,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        1932,
-        -560
+        2016,
+        784
       ]
     },
     {
@@ -742,8 +742,8 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1242,
-        0
+        1344,
+        240
       ],
       "alwaysOutputData": true,
       "executeOnce": true
@@ -761,8 +761,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        1472,
-        0
+        1568,
+        240
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -780,7 +780,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1702,
+        1792,
         0
       ]
     },
@@ -815,7 +815,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1932,
+        2016,
         0
       ]
     },
@@ -845,13 +845,13 @@
         "looseTypeValidation": true,
         "options": {}
       },
-      "id": "e1a8f3e7-d247-40f9-8f09-4722d95272fe",
-      "name": "Use sample lookups?",
+      "id": "72121e1b-f26e-49f4-80c9-a3b644680d07",
+      "name": "Is it a sample bounce?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        2254,
-        -100
+        2464,
+        -496
       ]
     },
     {
@@ -878,8 +878,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        2484,
-        0
+        2688,
+        -256
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -899,8 +899,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        2714,
-        0
+        2912,
+        -256
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -918,8 +918,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2944,
-        -100
+        3136,
+        -496
       ]
     },
     {
@@ -948,13 +948,13 @@
         "looseTypeValidation": true,
         "options": {}
       },
-      "id": "c9738ce1-1235-4b0a-83b0-37dd8c90fe78",
-      "name": "Anything left to check?",
+      "id": "0cfb371e-ead6-4ab4-8635-8b525eee6d6e",
+      "name": "Is there an address to check?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        3174,
-        -100
+        3360,
+        -496
       ]
     },
     {
@@ -981,8 +981,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        3404,
-        -200
+        3584,
+        -736
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -998,8 +998,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3634,
-        -100
+        3920,
+        -496
       ]
     },
     {
@@ -1029,31 +1029,7 @@
                 "combinator": "and"
               },
               "renameOutput": true,
-              "outputKey": "Sample: only show it"
-            },
-            {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "loose",
-                  "version": 2
-                },
-                "conditions": [
-                  {
-                    "id": "479dd475-ac27-4385-82ff-81fac0877b83",
-                    "leftValue": "={{ $json.next }}",
-                    "rightValue": "ask",
-                    "operator": {
-                      "type": "string",
-                      "operation": "equals"
-                    }
-                  }
-                ],
-                "combinator": "and"
-              },
-              "renameOutput": true,
-              "outputKey": "Ask me"
+              "outputKey": "Sample"
             },
             {
               "conditions": {
@@ -1079,6 +1055,30 @@
               },
               "renameOutput": true,
               "outputKey": "Save it"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "479dd475-ac27-4385-82ff-81fac0877b83",
+                    "leftValue": "={{ $json.next }}",
+                    "rightValue": "ask",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Ask me"
             }
           ]
         },
@@ -1090,8 +1090,8 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        3864,
-        0
+        4256,
+        -16
       ]
     },
     {
@@ -1137,8 +1137,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        4186,
-        -200
+        4480,
+        -240
       ]
     },
     {
@@ -1225,8 +1225,8 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1242,
-        640
+        4480,
+        240
       ]
     },
     {
@@ -1258,8 +1258,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        1472,
-        640
+        4704,
+        240
       ],
       "executeOnce": true
     },
@@ -1272,14 +1272,38 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1702,
-        640
+        4928,
+        240
       ]
     },
     {
       "parameters": {
         "rules": {
           "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a4c1aad5-2754-4111-8acd-282ac7821c34",
+                    "leftValue": "={{ $json.choice }}",
+                    "rightValue": "save",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Do not send"
+            },
             {
               "conditions": {
                 "options": {
@@ -1326,31 +1350,7 @@
                 "combinator": "and"
               },
               "renameOutput": true,
-              "outputKey": "Check what I typed"
-            },
-            {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "loose",
-                  "version": 2
-                },
-                "conditions": [
-                  {
-                    "id": "a4c1aad5-2754-4111-8acd-282ac7821c34",
-                    "leftValue": "={{ $json.choice }}",
-                    "rightValue": "save",
-                    "operator": {
-                      "type": "string",
-                      "operation": "equals"
-                    }
-                  }
-                ],
-                "combinator": "and"
-              },
-              "renameOutput": true,
-              "outputKey": "Do not resend"
+              "outputKey": "I typed one"
             }
           ]
         },
@@ -1362,8 +1362,8 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        1932,
-        640
+        5152,
+        224
       ]
     },
     {
@@ -1390,8 +1390,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        2208,
-        780
+        5376,
+        480
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -1429,8 +1429,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        2438,
-        780
+        5600,
+        480
       ]
     },
     {
@@ -1442,8 +1442,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2438,
-        1000
+        5824,
+        720
       ]
     },
     {
@@ -1508,8 +1508,8 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        2806,
-        640
+        6272,
+        240
       ]
     },
     {
@@ -1527,8 +1527,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        3036,
-        640
+        6496,
+        240
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -1566,8 +1566,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        3266,
-        640
+        6720,
+        128
       ]
     },
     {
@@ -1591,8 +1591,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        3496,
-        560
+        6944,
+        0
       ],
       "onError": "continueErrorOutput"
     },
@@ -1610,8 +1610,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        3496,
-        760
+        6944,
+        240
       ],
       "onError": "continueErrorOutput"
     },
@@ -1688,8 +1688,8 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        3771.9999999999995,
-        640
+        7280,
+        0
       ]
     },
     {
@@ -1701,8 +1701,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3771.9999999999995,
-        880
+        7280,
+        480
       ]
     },
     {
@@ -1811,8 +1811,118 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        4186,
-        880
+        5376,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Bounce rescue",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "bounce_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.bounce_id }}"
+            },
+            {
+              "keyName": "recipient",
+              "condition": "eq",
+              "keyValue": "={{ $json.recipient }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "={{ $json.next }}",
+            "subject": "={{ $json.subject }}",
+            "reason": "={{ $json.reason }}",
+            "next_step": "={{ $json.next_step }}",
+            "tries": "={{ $json.tries }}",
+            "check_on": "={{ $json.check_on }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "subject",
+              "displayName": "subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "next_step",
+              "displayName": "next_step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "tries",
+              "displayName": "tries",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "check_on",
+              "displayName": "check_on",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "date",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "e2f72b0f-8216-4cf2-8bf7-e0e43956eeff",
+      "name": "Save the failed resend",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        7504,
+        480
       ]
     },
     {
@@ -1845,8 +1955,8 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1242,
-        -1000
+        1344,
+        896
       ]
     },
     {
@@ -1884,8 +1994,8 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1242,
-        -1200
+        1344,
+        1312
       ]
     },
     {
@@ -1897,8 +2007,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1472,
-        -1200
+        1568,
+        1312
       ]
     },
     {
@@ -1915,8 +2025,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        1702,
-        -1200
+        1792,
+        1312
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -1963,26 +2073,26 @@
         },
         "options": {}
       },
-      "id": "0e90bfe2-6f6b-441d-81fb-c07f6db6a8a8",
-      "name": "Mark them as told",
+      "id": "5713127c-97c5-47bc-81c5-c59877a7d3d9",
+      "name": "Mark these cases as told",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        2162,
-        -1200
+        2240,
+        1312
       ]
     },
     {
       "parameters": {
         "jsCode": "// The mail went out, so these rows leave the list.\nreturn $('Write my morning list').first().json.ids.map((id) => ({ json: { id } }));"
       },
-      "id": "f0467aed-5a2a-43ce-8985-1e48a2e4a76c",
-      "name": "One row each",
+      "id": "c41718d3-c9ec-4667-8a0d-5a8fef47d407",
+      "name": "Split the list into rows",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1932,
-        -1200
+        2016,
+        1312
       ]
     }
   ],
@@ -2075,12 +2185,7 @@
       "main": [
         [
           {
-            "node": "Find full mailboxes due today",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Get every open bounce",
+            "node": "Look up past rescues",
             "type": "main",
             "index": 0
           }
@@ -2094,7 +2199,12 @@
         ],
         [
           {
-            "node": "Look up past rescues",
+            "node": "Find full mailboxes due today",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get every open bounce",
             "type": "main",
             "index": 0
           }
@@ -2182,7 +2292,7 @@
       "main": [
         [
           {
-            "node": "Use sample lookups?",
+            "node": "Is it a sample bounce?",
             "type": "main",
             "index": 0
           }
@@ -2196,7 +2306,7 @@
         ]
       ]
     },
-    "Use sample lookups?": {
+    "Is it a sample bounce?": {
       "main": [
         [
           {
@@ -2240,14 +2350,14 @@
       "main": [
         [
           {
-            "node": "Anything left to check?",
+            "node": "Is there an address to check?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Anything left to check?": {
+    "Is there an address to check?": {
       "main": [
         [
           {
@@ -2298,14 +2408,14 @@
         ],
         [
           {
-            "node": "Note that I was asked",
+            "node": "Save the outcome",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Save the outcome",
+            "node": "Note that I was asked",
             "type": "main",
             "index": 0
           }
@@ -2349,6 +2459,13 @@
       "main": [
         [
           {
+            "node": "Save the outcome",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
             "node": "Mark it as being sent",
             "type": "main",
             "index": 0
@@ -2357,13 +2474,6 @@
         [
           {
             "node": "Check the address I typed",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Save the outcome",
             "type": "main",
             "index": 0
           }
@@ -2497,7 +2607,7 @@
       "main": [
         [
           {
-            "node": "Save the outcome",
+            "node": "Save the failed resend",
             "type": "main",
             "index": 0
           }
@@ -2541,18 +2651,18 @@
       "main": [
         [
           {
-            "node": "One row each",
+            "node": "Split the list into rows",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "One row each": {
+    "Split the list into rows": {
       "main": [
         [
           {
-            "node": "Mark them as told",
+            "node": "Mark these cases as told",
             "type": "main",
             "index": 0
           }

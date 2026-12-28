@@ -51,7 +51,7 @@ The limits are in the **Settings** node.
 
 ## What was tested
 
-**With real Gmail**, on n8n Cloud 3.7.6: a test mail with a file went to an address that does not exist. The bounce came back, the workflow found the reason and the original, asked in a mail, checked the typed address with Truzelo, and resent the message. It arrived complete, with its non-English text and the file.
+**With real Gmail**, on n8n Cloud 3.7.6: a test mail with a file went to an address that does not exist. The bounce came back, the workflow found the reason and the original, asked in a mail, checked the typed address with Truzelo, and resent the message. It arrived complete, with its non-English text and the file. The canvas was tidied after that test. The rules stayed the same, one step is drawn twice to keep the lines short, and the tidied version ran its sample on Cloud 3.7.6.
 
 **With stand-ins** for Gmail and for the address check, on n8n 2.50.20, with made-up mail:
 
